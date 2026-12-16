@@ -1,26 +1,48 @@
 function createRow(book) {
   const tr = document.createElement("tr");
   tr.className = "book";
-  tr.setAttribute("name", "book");
   tr.dataset.id = book.id;
   tr.dataset.genre = book.genre;
   tr.dataset.available = book.available;
   tr.dataset.rating = book.rating;
-  tr.innerHTML = `
-    <td>${book.title}</td>
-    <td>${book.author}</td>
-    <td>${book.year}</td>
-    <td>${book.genre}</td>
-    <td data-value="${book.rating}">${"★".repeat(Math.round(book.rating))}</td>
-  `;
+
+  const tdTitle = document.createElement("td");
+  tdTitle.className = "title";
+  tdTitle.textContent = book.title;
+  tr.append(tdTitle);
+
+  const tdAuthor = document.createElement("td");
+  tdAuthor.className = "author";
+  tdAuthor.textContent = book.author;
+  tr.append(tdAuthor);
+
+  const tdYear = document.createElement("td");
+  tdYear.className = "year";
+  tdYear.textContent = book.year;
+  tr.append(tdYear);
+
+  const tdGenre = document.createElement("td");
+  tdGenre.className = "genre";
+  tdGenre.textContent = book.genre;
+  tr.append(tdGenre);
+
+  const tdRating = document.createElement("td");
+  tdRating.className = "rating";
+  tdRating.dataset.value = book.rating;
+  tdRating.textContent = "★".repeat(Math.round(book.rating));
+  if (book.rating >= 4.7) tdRating.classList.add("top");
+  tr.append(tdRating);
+
   const tdBtn = document.createElement("td");
   const btn = document.createElement("button");
   btn.className = "take";
+  btn.type = "button";
   btn.textContent = book.available ? "Взять" : "Выдана";
   btn.disabled = !book.available;
+  btn.addEventListener("click", () => take(book.id));
   tdBtn.append(btn);
   tr.append(tdBtn);
-  if (book.rating >= 4.7) tr.cells[4].classList.add("top");
+
   return tr;
 }
 
@@ -50,12 +72,12 @@ function refresh() {
   renderCatalog(library.find(state));
 }
 
-document.querySelector("#q").addEventListener("input", e => {
+document.querySelector("#search-form [name='q']").addEventListener("input", e => {
   state.query = e.target.value;
   refresh();
 });
 
-document.querySelector("#genre").addEventListener("change", e => {
+document.querySelector("#search-form [name='genre']").addEventListener("change", e => {
   state.genre = e.target.value;
   refresh();
 });
@@ -71,13 +93,6 @@ document.querySelectorAll("th[data-sort]").forEach(th => {
 
 document.querySelector("#search-form").addEventListener("submit", e => e.preventDefault());
 
-document.querySelector("#books tbody").addEventListener("click", e => {
-  const btn = e.target.closest(".take");
-  if (!btn) return;
-  const tr = btn.closest("tr");
-  take(Number(tr.dataset.id));
-});
-
 function take(bookId) {
   try {
     library.takeBook(bookId);
@@ -87,30 +102,6 @@ function take(bookId) {
     alert(err.message);
   }
 }
-
-document.getElementById("login-btn").addEventListener("click", () => {
-  const form = document.getElementById("login");
-  const hidden = form.classList.toggle("hidden");
-  document.getElementById("login-btn").textContent = hidden ? "Войти" : "Закрыть";
-});
-
-document.addEventListener("keydown", e => {
-  if (e.key === "Escape") document.getElementById("login").classList.add("hidden");
-});
-
-document.getElementById("login").addEventListener("submit", e => {
-  e.preventDefault();
-  const data = Object.fromEntries(new FormData(e.target));
-  const user = library.users.find(u => u.login === data.login && u.password === data.password);
-  if (!user) {
-    alert("Неверный логин или пароль");
-    return;
-  }
-  library.currentUser = user;
-  e.target.classList.add("hidden");
-  document.getElementById("login-btn").textContent = "Войти";
-  renderMyBooks(user.id);
-});
 
 library.currentUser = users[0];
 renderMyBooks(library.currentUser.id);

@@ -1,26 +1,47 @@
 function createRow(book) {
   const tr = document.createElement("tr");
   tr.className = "book";
-  tr.setAttribute("name", "book");
   tr.dataset.id = book.id;
   tr.dataset.genre = book.genre;
   tr.dataset.available = book.available;
   tr.dataset.rating = book.rating;
-  tr.innerHTML = `
-    <td>${book.title}</td>
-    <td>${book.author}</td>
-    <td>${book.year}</td>
-    <td>${book.genre}</td>
-    <td data-value="${book.rating}">${"★".repeat(Math.round(book.rating))}</td>
-  `;
+
+  const tdTitle = document.createElement("td");
+  tdTitle.className = "title";
+  tdTitle.textContent = book.title;
+  tr.append(tdTitle);
+
+  const tdAuthor = document.createElement("td");
+  tdAuthor.className = "author";
+  tdAuthor.textContent = book.author;
+  tr.append(tdAuthor);
+
+  const tdYear = document.createElement("td");
+  tdYear.className = "year";
+  tdYear.textContent = book.year;
+  tr.append(tdYear);
+
+  const tdGenre = document.createElement("td");
+  tdGenre.className = "genre";
+  tdGenre.textContent = book.genre;
+  tr.append(tdGenre);
+
+  const tdRating = document.createElement("td");
+  tdRating.className = "rating";
+  tdRating.dataset.value = book.rating;
+  tdRating.textContent = "★".repeat(Math.round(book.rating));
+  if (book.rating >= 4.7) tdRating.classList.add("top");
+  tr.append(tdRating);
+
   const tdBtn = document.createElement("td");
   const btn = document.createElement("button");
   btn.className = "take";
+  btn.type = "button";
   btn.textContent = book.available ? "Взять" : "Выдана";
   btn.disabled = !book.available;
   tdBtn.append(btn);
   tr.append(tdBtn);
-  if (book.rating >= 4.7) tr.cells[4].classList.add("top");
+
   return tr;
 }
 
@@ -32,26 +53,35 @@ function renderCatalog(list) {
 renderCatalog(books);
 
 document.querySelector("h1").textContent = "Библиотека колледжа";
-document.querySelector("footer").textContent = new Date().getFullYear();
+document.getElementById("year").textContent = new Date().getFullYear();
 
 const authEl = document.getElementById("auth");
 authEl.textContent = "Здравствуйте, Анна!";
 authEl.insertAdjacentHTML("beforeend", '<a href="#">Выйти</a>');
-authEl.textContent = "Здравствуйте, <b>Анна</b>!";
-authEl.innerHTML = "Здравствуйте, <b>Анна</b>!";
 
-document.querySelectorAll("th[data-sort]").forEach(th => console.log(th.dataset.sort));
+authEl.textContent = "Здравствуйте, <b>Анна</b>!";
+authEl.insertAdjacentHTML("beforeend", '<a href="#">Выйти</a>');
+// вариант 1 textcontent теги не разбираются на странице видно буквально
+// чужой текст не может превратиться в разметку или скрипт
+
+authEl.innerHTML = "Здравствуйте, <b>Анна</b>!";
+authEl.insertAdjacentHTML("beforeend", '<a href="#">Выйти</a>');
+// вариант 2 innerHTML теги разбираются анна становится выделенна жирным
+// тег b на странице не виден это опасно для чужого текста можно
+// вставить script или img onerror и выполнить код
+
+document.querySelectorAll("th[data-sort]").forEach(th => console.log("data-sort:", th.dataset.sort));
 
 document.querySelectorAll(".take").forEach(btn => {
   btn.title = btn.disabled ? "Книга выдана" : "Взять книгу";
 });
 
-const row6El = document.querySelector("tr[data-id='6']");
-if (row6El) {
-  row6El.dataset.available = "true";
-  const btn6El = row6El.querySelector(".take");
-  btn6El.disabled = false;
-  btn6El.textContent = "Взять";
+const row6 = document.querySelector("tr[data-id='6']");
+if (row6) {
+  row6.dataset.available = "true";
+  const btn6 = row6.querySelector(".take");
+  btn6.disabled = false;
+  btn6.textContent = "Взять";
 }
 
 function normalize(obj) {
@@ -64,10 +94,13 @@ function normalize(obj) {
   }
   return out;
 }
-if (row6El) console.log(normalize({ ...row6El.dataset }));
+if (row6) console.log("normalized row6 dataset:", normalize({ ...row6.dataset }));
 
 document.querySelectorAll("#books tbody tr").forEach(tr => {
-  const rating = Number(tr.cells[4]?.textContent.replace(/\D/g, ""));
+  const tdRating = tr.cells[4];
+  const rating = tdRating.dataset.value !== undefined
+    ? Number(tdRating.dataset.value)
+    : Number(tdRating.textContent);
   if (rating >= 4.5) tr.classList.add("highlight");
 });
 
@@ -75,11 +108,16 @@ const loginEl = document.getElementById("login");
 loginEl.classList.remove("hidden");
 loginEl.classList.add("hidden");
 
-const firstRowEl = document.querySelector("#books tbody tr");
-console.log(firstRowEl.classList.contains("highlight"), firstRowEl.className);
+const firstRow = document.querySelector("#books tbody tr");
+console.log("first row has highlight:", firstRow.classList.contains("highlight"));
+console.log("first row className:", firstRow.className);
 
-document.querySelectorAll("tr[data-available='false']").forEach(tr => tr.style.opacity = "0.5");
-document.querySelectorAll("tr[data-available='false']").forEach(tr => tr.style.removeProperty("opacity"));
+document.querySelectorAll("tr[data-available='false']").forEach(tr => {
+  tr.style.opacity = "0.5";
+});
+document.querySelectorAll("tr[data-available='false']").forEach(tr => {
+  tr.style.removeProperty("opacity");
+});
 
 document.querySelectorAll("#books tbody tr").forEach((tr, i) => {
   if (i % 2 === 0) tr.classList.add("odd");
@@ -88,38 +126,38 @@ const styleEl = document.createElement("style");
 styleEl.textContent = ".odd { background: #f4f4f4 }";
 document.head.append(styleEl);
 
-const myListEl2 = document.getElementById("my-list");
+const myList = document.getElementById("my-list");
 
 const li1 = document.createElement("li");
 li1.textContent = "Гиперион";
-myListEl2.append(li1);
+myList.append(li1);
 
 const li2 = document.createElement("li");
 li2.textContent = "Война и мир";
-myListEl2.prepend(li2);
+myList.prepend(li2);
 
 const li3 = document.createElement("li");
 li3.textContent = "Собачье сердце";
-myListEl2.firstElementChild.after(li3);
+myList.firstElementChild.after(li3);
 
-myListEl2.lastElementChild.remove();
+myList.lastElementChild.remove();
 
 const li4 = document.createElement("li");
 li4.textContent = "Солярис";
-myListEl2.children[1].replaceWith(li4);
+myList.children[1].replaceWith(li4);
 
-const originalRowEl = document.querySelector("#books tbody tr");
-if (originalRowEl) {
-  const copyRowEl = originalRowEl.cloneNode(true);
-  copyRowEl.dataset.id = "7";
-  copyRowEl.cells[0].textContent = "Копия";
-  document.querySelector("#books tbody").append(copyRowEl);
+const originalRow = document.querySelector("#books tbody tr");
+if (originalRow) {
+  const copyRow = originalRow.cloneNode(true);
+  copyRow.dataset.id = "7";
+  copyRow.cells[0].textContent = "Копия";
+  document.querySelector("#books tbody").append(copyRow);
 }
 
-myListEl2.insertAdjacentHTML("beforebegin", "<li>beforebegin</li>");
-myListEl2.insertAdjacentHTML("afterbegin", "<li>afterbegin</li>");
-myListEl2.insertAdjacentHTML("beforeend", "<li>beforeend</li>");
-myListEl2.insertAdjacentHTML("afterend", "<li>afterend</li>");
+myList.insertAdjacentHTML("beforebegin", "<li>beforebegin</li>");
+myList.insertAdjacentHTML("afterbegin", "<li>afterbegin</li>");
+myList.insertAdjacentHTML("beforeend", "<li>beforeend</li>");
+myList.insertAdjacentHTML("afterend", "<li>afterend</li>");
 
 renderCatalog(books);
 renderCatalog(books.filter(b => b.available));
@@ -136,6 +174,7 @@ function renderMyBooks(userId) {
     const book = books.find(b => b.id === loan.bookId);
     if (!book) continue;
     const li = document.createElement("li");
+    li.dataset.bookId = book.id;
     li.textContent = `${book.title} — взята ${loan.takenAt}`;
     ul.append(li);
   }
@@ -144,11 +183,11 @@ renderMyBooks(1);
 renderMyBooks(2);
 renderMyBooks(99);
 
-const h3El = document.createElement("h3");
-h3El.textContent = "История";
-const historyUlEl = document.createElement("ul");
-historyUlEl.id = "history";
-myListEl2.after(h3El, historyUlEl);
+const h3 = document.createElement("h3");
+h3.textContent = "История";
+const historyUl = document.createElement("ul");
+historyUl.id = "history";
+myList.after(h3, historyUl);
 
 const returnedLoans = loans.filter(l => l.userId === 1 && l.returnedAt);
 for (const loan of returnedLoans) {
@@ -156,5 +195,5 @@ for (const loan of returnedLoans) {
   if (!book) continue;
   const li = document.createElement("li");
   li.textContent = `${book.title} — ${"★".repeat(loan.rating || 0)}`;
-  historyUlEl.append(li);
+  historyUl.append(li);
 }
